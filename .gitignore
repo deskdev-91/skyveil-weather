@@ -1,0 +1,10 @@
+# 构建产物（由 源码\build.ps1 生成，不进仓库）
+/app/
+/天幕天气.exe
+/Microsoft.Web.WebView2.Core.dll
+/Microsoft.Web.WebView2.WinForms.dll
+/WebView2Loader.dll
+
+# 临时
+/build/
+*.log
