@@ -14,6 +14,8 @@ Copy-Item "$src\src\index.html" (Join-Path $appDir 'app\index.html') -Force
 Copy-Item "$src\src\assets\app.js" $assets -Force
 Copy-Item "$src\src\assets\fx.js" $assets -Force
 Copy-Item "$src\src\assets\style.css" $assets -Force
+Copy-Item "$src\src\assets\color-picker.js" $assets -Force
+Copy-Item "$src\src\assets\palettes.js" $assets -Force
 Copy-Item "$src\desktop\icon.png" "$appDir\app\assets\icon.png" -Force
 
 # ---------- 2. 运行时 ----------

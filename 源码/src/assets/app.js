@@ -1,5 +1,7 @@
 /* ================= 天幕 SKYVEIL · 逻辑层 ================= */
 import { createStage, kindOf, KIND_CN } from './fx.js';
+import { openColorPicker } from './color-picker.js';
+import { SELF_PALETTES } from './palettes.js';
 
 window.addEventListener('error', (e) => {
   document.title = 'ERR ' + (e.message || '') + ' @' + String(e.filename || '').split('/').pop() + ':' + (e.lineno || '');
@@ -60,6 +62,7 @@ const DEFAULT_STATE = {
   clock: '24',
   fx: 'mid',
   auto: 15,
+  customAccent: '',
 };
 
 const state = Object.assign({}, DEFAULT_STATE, {
@@ -70,12 +73,60 @@ const state = Object.assign({}, DEFAULT_STATE, {
   clock: LS.get('clock', '24'),
   fx: LS.get('fx', 'mid'),
   auto: LS.get('auto', 15),
+  customAccent: LS.get('customAccent', ''),
 });
 state.cities = state.cities.filter((c) => c && c.lat != null);
 if (!state.cities.length) state.cities = DEFAULT_STATE.cities.slice();
 state.cityIdx = clamp(state.cityIdx || 0, 0, state.cities.length - 1);
 
 const city = () => state.cities[state.cityIdx];
+
+/* ---------------- 自定义强调色 ---------------- */
+function hexToRgbLocal(hex) {
+  let h = String(hex || '').replace('#', '').trim();
+  if (h.length === 3) h = h.split('').map(c => c + c).join('');
+  if (!/^[0-9a-f]{6}$/i.test(h)) return null;
+  const n = parseInt(h, 16);
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+}
+function applyAccent() {
+  const root = document.documentElement;
+  if (state.customAccent) {
+    const rgb = hexToRgbLocal(state.customAccent);
+    root.style.setProperty('--accent', state.customAccent);
+    if (rgb) root.style.setProperty('--accent-soft', `rgba(${rgb.r},${rgb.g},${rgb.b},.18)`);
+  } else {
+    root.style.removeProperty('--accent');
+    root.style.removeProperty('--accent-soft');
+  }
+  syncAccentUI();
+}
+function syncAccentUI() {
+  const dot = $('#accentDot');
+  const text = $('#accentText');
+  const reset = $('#accentReset');
+  if (dot) dot.style.background = state.customAccent || 'var(--accent)';
+  if (text) text.textContent = state.customAccent ? state.customAccent.toUpperCase() : '跟随主题';
+  if (reset) reset.hidden = !state.customAccent;
+}
+function openAccentPicker() {
+  const initial = state.customAccent || getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#8fd2ff';
+  openColorPicker({
+    color: initial,
+    alpha: 1,
+    theme: 'dark',
+    showAlpha: false,
+    title: '自定义强调色',
+    subtitle: '用于图标、图表、选中态和高亮',
+    presets: SELF_PALETTES,
+    presetTitle: '自研色板 · 89 色',
+    onApply: ({ hex }) => {
+      state.customAccent = hex;
+      LS.set('customAccent', hex);
+      applyAccent();
+    },
+  });
+}
 
 /* ---------------- 天气图标 ---------------- */
 function icon(kind, isDay, size) {
@@ -987,6 +1038,12 @@ function initEvents() {
   $$('#autoSeg button').forEach((b) => b.addEventListener('click', () => {
     state.auto = Number(b.dataset.auto); LS.set('auto', state.auto); syncSetUI(); scheduleAuto();
   }));
+  $('#accentBtn').addEventListener('click', openAccentPicker);
+  $('#accentReset').addEventListener('click', () => {
+    state.customAccent = '';
+    LS.set('customAccent', '');
+    applyAccent();
+  });
 
   window.addEventListener('resize', () => { renderHourly(); });
 }
@@ -1044,6 +1101,7 @@ async function boot() {
   buildCompass();
   initWindowChrome();
   initEvents();
+  applyAccent();
   syncSetUI();
   scheduleAuto();
 

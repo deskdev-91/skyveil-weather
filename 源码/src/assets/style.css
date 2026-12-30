@@ -296,6 +296,13 @@ button{font-family:inherit;color:inherit;background:none;border:0;padding:0;curs
 .set-body{display:flex;flex-direction:column;gap:13px}
 .set-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
 .set-row>span{font-size:12.5px;color:var(--ink-2)}
+.accent-controls{display:flex;align-items:center;gap:7px}
+.accent-btn{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:11px;border:1px solid var(--line-soft);background:rgba(255,255,255,.07);color:var(--ink);font-size:11.5px}
+.accent-btn:hover{background:rgba(255,255,255,.13);border-color:var(--line)}
+.accent-btn i{width:18px;height:18px;border-radius:7px;background:var(--accent);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.accent-btn b{font-weight:700;white-space:nowrap}
+.accent-reset{width:32px;height:32px;border-radius:11px;border:1px solid var(--line-soft);background:rgba(255,255,255,.07);color:var(--ink);font-size:15px}
+.accent-reset:hover{background:rgba(255,255,255,.13)}
 
 .d15{display:flex;flex-direction:column;gap:3px;overflow:auto;padding-right:4px;min-height:0}
 .d15-row{display:grid;grid-template-columns:74px 26px 1fr 116px 74px;align-items:center;gap:9px;
